@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joker Go (Dango) — Symulator Talii</title>
+    <style>
+        /* Reset i fundamenty układu */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-app: #141210;
+            --bg-panel: #1f1b18;
+            --bg-panel-soft: #292420;
+            --bg-card: #f4e6cc;
+            --bg-card-joker: #231834;
+            --border-subtle: #3a322b;
+            --border-gold: #c99746;
+            --text-main: #f5efe6;
+            --text-muted: #b5a898;
+            --text-dark: #1d1814;
+            --accent-amber: #e2a43b;
+            --accent-green: #2e8b57;
+            --accent-red: #c44536;
+            --accent-purple: #9b6dff;
+            --board-wood: #dca85e;
+            --board-line: #3d2a12;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        html, body {
+            min-height: 100%;
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.45;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: inherit;
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* Kontener główny */
+        .app-shell {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Nagłówek */
+        .topbar {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2d251e, #120f0c);
+            border: 1px solid var(--border-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .brand-title h1 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            color: var(--text-main);
+        }
+
+        .brand-title p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .topbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 13px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: var(--bg-panel-soft);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: #352e29;
+            border-color: #574b40;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d89b36, #b87b1e);
+            color: #16110a;
+            border-color: #f0bc63;
+        }
+
+        .btn-gold:hover:not(:disabled) {
+            background: linear-gradient(135deg, #e5a843, #c68624);
+        }
+
+        .btn-green {
+            background: var(--accent-green);
+            color: #ffffff;
+            border-color: #3da86c;
+        }
+
+        .btn-green:hover:not(:disabled) {
+            background: #349c62;
+        }
+
+        .btn-red {
+            background: rgba(196, 69, 54, 0.2);
+            color: #ff9e92;
+            border-color: rgba(196, 69, 54, 0.5);
+        }
+
+        .btn-red:hover:not(:disabled) {
+            background: rgba(196, 69, 54, 0.35);
+        }
+
+        /* Przełącznik graczy */
+        .player-switcher {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .player-tab {
+            background: var(--bg-panel);
+            border: 2px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 11px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            text-align: left;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .player-tab.active {
+            border-color: var(--accent-amber);
+            background: #27211b;
+            box-shadow: 0 0 0 1px rgba(226, 164, 59, 0.25);
+        }
+
+        .player-identity {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .stone-dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .stone-dot.black {
+            background: radial-gradient(circle at 32% 30%, #555, #0a0a0a 70%);
+            border: 1px solid #666;
+        }
+
+        .stone-dot.white {
+            background: radial-gradient(circle at 32% 30%, #ffffff, #cfcac2 75%);
+            border: 1px solid #999;
+        }
+
+        .player-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 0.78rem;
+        }
+
+        .pill {
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #161310;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .pill strong {
+            color: var(--text-main);
+        }
+
+        /* Sekcja stołu: Stos talii + Ostatnie zagranie */
+        .table-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 760px) {
+            .table-row {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .panel-box {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            min-width: 0;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        .deck-status-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .stat-tile {
+            background: var(--bg-panel-soft);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 10px 8px;
+            text-align: center;
+        }
+
+        .stat-tile .num {
+            display: block;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--accent-amber);
+            line-height: 1.15;
+        }
+
+        .stat-tile .lbl {
+            display: block;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .auto-rule-note {
+            margin-top: 10px;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: var(--radius-sm);
+            padding: 7px 10px;
+            border-left: 3px solid var(--border-gold);
+        }
+
+        /* Ostatnie zagrania obu graczy */
+        .last-played-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .last-played-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .last-slot {
+            background: var(--bg-panel-soft);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 9px 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 76px;
+            min-width: 0;
+        }
+
+        .last-slot-preview {
+            width: 54px;
+            height: 54px;
+            border-radius: 8px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #181411;
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+        }
+
+        .last-slot-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .last-slot-who {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 2px;
+        }
+
+        .last-slot-name {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .last-slot-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Sekcja ręki gracza */
+        .hand-section {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+        }
+
+        .hand-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .hand-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .hand-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* Siatka kart na ręce */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+            gap: 12px;
+        }
+
+        @media (max-width: 440px) {
+            .cards-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 9px;
+            }
+        }
+
+        /* Pojedyncza karta */
+        .go-card {
+            background: var(--bg-card);
+            color: var(--text-dark);
+            border: 2px solid #b9935a;
+            border-radius: var(--radius-md);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            min-width: 0;
+        }
+
+        .go-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+        }
+
+        .go-card.joker {
+            background: linear-gradient(160deg, #2b1d42 0%, #191128 100%);
+            color: #f6eeff;
+            border-color: var(--accent-purple);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .card-badge {
+            font-size: 0.66rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(61, 42, 18, 0.14);
+            color: #4f3513;
+        }
+
+        .go-card.joker .card-badge {
+            background: rgba(155, 109, 255, 0.25);
+            color: #d8c2ff;
+            border: 1px solid rgba(155, 109, 255, 0.45);
+        }
+
+        .card-jp {
+            font-size: 0.7rem;
+            font-weight: 600;
+            opacity: 0.72;
+        }
+
+        .card-name {
+            font-size: 0.95rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-top: 2px;
+        }
+
+        /* Diagram SVG na karcie */
+        .card-diagram {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            max-width: 132px;
+            margin: 2px auto;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-diagram svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .joker-emblem {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            max-width: 132px;
+            margin: 2px auto;
+            border-radius: 10px;
+            background: radial-gradient(circle at center, rgba(155, 109, 255, 0.28), rgba(15, 10, 26, 0.85));
+            border: 1px dashed rgba(216, 194, 255, 0.45);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-size: 2.2rem;
+        }
+
+        .joker-emblem span {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #d8c2ff;
+            font-weight: 700;
+        }
+
+        .card-desc {
+            font-size: 0.78rem;
+            line-height: 1.35;
+            opacity: 0.9;
+            min-height: 2.7em;
+        }
+
+        .card-actions {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .card-actions .btn {
+            padding: 7px 8px;
+            font-size: 0.78rem;
+        }
+
+        /* Zakryta ręka (tryb prywatności) */
+        .hidden-hand-banner {
+            background: var(--bg-panel-soft);
+            border: 1px dashed var(--border-gold);
+            border-radius: var(--radius-md);
+            padding: 36px 16px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hidden-hand-banner h3 {
+            font-size: 1.05rem;
+            color: var(--text-main);
+        }
+
+        .hidden-hand-banner p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            max-width: 420px;
+        }
+
+        .handoff-btn {
+            margin-top: 6px;
+            padding: 14px 24px;
+            font-size: 1rem;
+            font-weight: 800;
+            border-radius: var(--radius-md);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Komunikat powiadomień (Toast) */
+        .toast-bar {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%) translateY(120%);
+            background: #221c17;
+            color: var(--text-main);
+            border: 1px solid var(--border-gold);
+            border-radius: 999px;
+            padding: 10px 18px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+            z-index: 900;
+            max-width: calc(100vw - 24px);
+            text-align: center;
+            transition: transform 0.25s ease;
+            pointer-events: none;
+        }
+
+        .toast-bar.visible {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Okna modalne */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 7, 6, 0.82);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            z-index: 1000;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+        }
+
+        .modal-card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .modal-card p {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        /* Wybór liczby kart 1-7 */
+        .size-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 6px;
+            margin: 12px 0 18px;
+        }
+
+        .size-btn {
+            aspect-ratio: 1 / 1;
+            border-radius: var(--radius-sm);
+            background: var(--bg-panel-soft);
+            border: 2px solid var(--border-subtle);
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.12s ease;
+        }
+
+        .size-btn:hover {
+            border-color: var(--border-gold);
+        }
+
+        .size-btn.selected {
+            background: var(--accent-amber);
+            color: #16110a;
+            border-color: #ffe0a3;
+            transform: scale(1.04);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        /* Lista zasad w modalu */
+        .rules-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 0.84rem;
+            color: var(--text-main);
+        }
+
+        .rules-block {
+            background: var(--bg-panel-soft);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+        }
+
+        .rules-block h4 {
+            color: var(--accent-amber);
+            margin-bottom: 4px;
+            font-size: 0.88rem;
+        }
+
+        .rules-block ul {
+            padding-left: 18px;
+            color: var(--text-muted);
+        }
+
+        .rules-block li {
+            margin-bottom: 3px;
+        }
+
+        .deck-manifest {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 4px 12px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .deck-preview-modal {
+            max-width: 980px;
+        }
+
+        .deck-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .deck-preview-grid .go-card {
+            min-height: 245px;
+        }
+
+        .deck-preview-grid .card-diagram,
+        .deck-preview-grid .joker-emblem {
+            max-width: 112px;
+        }
+
+        .deck-preview-grid .card-desc {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        @media (max-width: 480px) {
+            .deck-manifest {
+                grid-template-columns: 1fr;
+            }
+
+            .deck-preview-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <!-- Górny pasek aplikacji -->
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-logo" aria-hidden="true">⚫⚪</div>
+            <div class="brand-title">
+                <h1>Joker Go (Dango)</h1>
+                <p>Talia do jocker go</p>
+            </div>
+        </div>
+        <div class="topbar-actions">
+            <button type="button" class="btn" id="btn-rules">🃏 Podgląd talii</button>
+            <button type="button" class="btn btn-gold" id="btn-new-game">🔄 Nowa gra</button>
+        </div>
+    </header>
+
+    <!-- Przełącznik między Czarnym i Białym graczem -->
+    <section class="player-switcher" aria-label="Wybór aktywnego gracza">
+        <button type="button" class="player-tab active" id="tab-black" data-player="black">
+            <div class="player-identity">
+                <span class="stone-dot black"></span>
+                <span>Czarny (Black)</span>
+            </div>
+            <div class="player-stats">
+                <span class="pill">Ręka: <strong id="tab-black-hand">5/5</strong></span>
+                <span class="pill">Talia: <strong id="tab-black-deck">25</strong></span>
+                <span class="pill" title="Liczba przetasowań talii">♻️ <strong id="tab-black-reshuffle">0</strong></span>
+            </div>
+        </button>
+
+        <button type="button" class="player-tab" id="tab-white" data-player="white">
+            <div class="player-identity">
+                <span class="stone-dot white"></span>
+                <span>Biały (White)</span>
+            </div>
+            <div class="player-stats">
+                <span class="pill">Ręka: <strong id="tab-white-hand">5/5</strong></span>
+                <span class="pill">Talia: <strong id="tab-white-deck">25</strong></span>
+                <span class="pill" title="Liczba przetasowań talii">♻️ <strong id="tab-white-reshuffle">0</strong></span>
+            </div>
+        </button>
+    </section>
+
+    <!-- Panel stanu talii oraz ostatnich zagrań na stole -->
+    <section class="table-row">
+        <!-- Stan talii aktywnego gracza -->
+        <div class="panel-box">
+            <div class="panel-header">
+                <span id="deck-panel-title">Talia gracza: Czarny</span>
+                <span id="hand-limit-label">Limit ręki: 5</span>
+            </div>
+            <div class="deck-status-grid">
+                <div class="stat-tile">
+                    <span class="num" id="stat-deck">25</span>
+                    <span class="lbl">W talii</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="num" id="stat-discard">0</span>
+                    <span class="lbl">Odrzucone</span>
+                </div>
+                <div class="stat-tile">
+                    <span class="num" id="stat-reshuffles">0</span>
+                    <span class="lbl">Przetasowania</span>
+                </div>
+            </div>
+            <div class="auto-rule-note">
+                Po zagraniu lub odrzuceniu karty nowa karta dobiera się <strong>automatycznie</strong>. Talia tasuje się samoczynnie dopiero po jej całkowitym wyczerpaniu.
+            </div>
+        </div>
+
+        <!-- Ostatnio zagrane karty obu graczy -->
+        <div class="panel-box">
+            <div class="panel-header">
+                <span>Stół — Ostatnio zagrane karty</span>
+                <span>Widoczne dla obu graczy</span>
+            </div>
+            <div class="last-played-grid">
+                <div class="last-slot" id="last-slot-black">
+                    <div class="last-slot-preview" id="last-preview-black">—</div>
+                    <div class="last-slot-info">
+                        <div class="last-slot-who"><span class="stone-dot black" style="width:11px;height:11px;"></span> Ostatni ruch Czarnego</div>
+                        <div class="last-slot-name" id="last-name-black">Brak zagrania</div>
+                        <div class="last-slot-desc" id="last-desc-black">Zagraj kartę z ręki, aby pojawiła się na stole.</div>
+                    </div>
+                </div>
+
+                <div class="last-slot" id="last-slot-white">
+                    <div class="last-slot-preview" id="last-preview-white">—</div>
+                    <div class="last-slot-info">
+                        <div class="last-slot-who"><span class="stone-dot white" style="width:11px;height:11px;"></span> Ostatni ruch Białego</div>
+                        <div class="last-slot-name" id="last-name-white">Brak zagrania</div>
+                        <div class="last-slot-desc" id="last-desc-white">Zagraj kartę z ręki, aby pojawiła się na stole.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ręka aktywnego gracza -->
+    <main class="hand-section">
+        <div class="hand-toolbar">
+            <div class="hand-title">
+                <span class="stone-dot black" id="hand-player-dot"></span>
+                <span id="hand-heading">Karty na ręce: Czarny (5/5)</span>
+            </div>
+            <div class="hand-controls">
+                <button type="button" class="btn" id="btn-rotate" title="Obróć podgląd wszystkich kształtów o 90°">↻ Obróć układy (0°)</button>
+                <button type="button" class="btn" id="btn-mirror" title="Odbij lustrzanie podgląd kształtów">⇄ Odbicie lustrzane</button>
+            </div>
+        </div>
+
+        <div id="hand-container"></div>
+    </main>
+</div>
+
+<!-- Pasek powiadomień (Toast) -->
+<div class="toast-bar" id="toast-bar" role="status" aria-live="polite"></div>
+
+<!-- Modal konfiguracji nowej gry (wybór rozmiaru ręki 1-7) -->
+<div class="modal-backdrop open" id="setup-modal" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+    <div class="modal-card">
+        <h2 id="setup-title">Nowa gra — Joker Go (Dango)</h2>
+        <p>Wybierz, ile kart każdy z graczy ma trzymać na ręce podczas rozgrywki (od 1 do 7 kart). Po każdym zagraniu lub odrzuceniu brakująca karta zostanie automatycznie dobrana.</p>
+
+        <div style="font-size:0.85rem; font-weight:700; color:var(--text-main);">
+            Liczba kart na ręce: <span id="setup-selected-label" style="color:var(--accent-amber);">5 kart</span>
+        </div>
+
+        <div class="size-grid" id="size-grid">
+            <button type="button" class="size-btn" data-size="1">1</button>
+            <button type="button" class="size-btn" data-size="2">2</button>
+            <button type="button" class="size-btn" data-size="3">3</button>
+            <button type="button" class="size-btn" data-size="4">4</button>
+            <button type="button" class="size-btn selected" data-size="5">5</button>
+            <button type="button" class="size-btn" data-size="6">6</button>
+            <button type="button" class="size-btn" data-size="7">7</button>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn" id="btn-cancel-setup" style="display:none;">Anuluj</button>
+            <button type="button" class="btn btn-gold" id="btn-start-game">Rozpocznij grę</button>
+        </div>
+    </div>
+</div>
+
+<!-- Podgląd wszystkich kart w talii -->
+<div class="modal-backdrop" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="modal-card deck-preview-modal">
+        <h2 id="rules-title">Podgląd całej talii — 25 kart</h2>
+        <p>Każda karta pokazana poniżej występuje w talii każdego gracza dokładnie raz.</p>
+
+        <div class="deck-preview-grid" id="deck-preview-grid"></div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-gold" id="btn-close-rules">Zamknij</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    /* Definicja 25 kart wchodzących w skład talii każdego gracza.
+       Współrzędne kształtów podane są na siatce 5x5 (indeksy 0..4). */
+    const CARD_TEMPLATES = [
+        // 14 kart kształtów
+        {
+            id: "hoshi",
+            type: "shape",
+            name: "Pojedynczy kamień",
+            jp: "Hoshi / Punkt",
+            count: 1,
+            stones: [[2, 2]],
+            desc: "Połóż 1 własny kamień na dowolnym wolnym przecięciu planszy."
+        },
+        {
+            id: "nobi",
+            type: "shape",
+            name: "Wydłużenie",
+            jp: "Nobi",
+            count: 1,
+            stones: [[2, 1], [2, 2]],
+            desc: "Połóż 2 kamienie stykające się bezpośrednio w linii prostej."
+        },
+        {
+            id: "kosumi",
+            type: "shape",
+            name: "Kosumi",
+            jp: "Kosumi",
+            count: 1,
+            stones: [[1, 1], [2, 2]],
+            desc: "Połóż 2 kamienie po przekątnej."
+        },
+        {
+            id: "diagonal_3",
+            type: "shape",
+            name: "3 po skosie",
+            jp: "Diagonal 3",
+            count: 1,
+            stones: [[1, 1], [2, 2], [3, 3]],
+            desc: "Połóż 3 kamienie po przekątnej."
+        },
+        {
+            id: "ikken",
+            type: "shape",
+            name: "Skok o 1",
+            jp: "Ikken tobi",
+            count: 1,
+            stones: [[2, 1], [2, 3]],
+            desc: "Połóż 2 kamienie w jednej linii z 1 wolnym polem przerwy."
+        },
+        {
+            id: "keima",
+            type: "shape",
+            name: "Skok konia (Keima)",
+            jp: "Keima",
+            count: 1,
+            stones: [[1, 1], [2, 3]],
+            desc: "Połóż 2 kamienie w układzie skoczka szachowego (2×1)."
+        },
+        {
+            id: "niken",
+            type: "shape",
+            name: "Skok o 2",
+            jp: "Niken tobi",
+            count: 1,
+            stones: [[2, 1], [2, 4]],
+            desc: "Połóż 2 kamienie w jednej linii z 2 wolnymi polami przerwy."
+        },
+        {
+            id: "ogeima",
+            type: "shape",
+            name: "Długi skok konia",
+            jp: "Ogeima",
+            count: 1,
+            stones: [[1, 1], [2, 4]],
+            desc: "Połóż 2 kamienie w wydłużonym skoku konia (3×1)."
+        },
+        {
+            id: "triangle",
+            type: "shape",
+            name: "Trójkąt",
+            jp: "Triangle",
+            count: 1,
+            stones: [[1, 1], [2, 1], [2, 2]],
+            desc: "Połóż trójkąt."
+        },
+        {
+            id: "three-in-line",
+            type: "shape",
+            name: "3 w linii (Dango)",
+            jp: "Dango",
+            count: 1,
+            stones: [[2, 1], [2, 2], [2, 3]],
+            desc: "Połóż 3 kamienie w jednym zwartym rzędzie obok siebie."
+        },
+        {
+            id: "four-in-line",
+            type: "shape",
+            name: "4 w linii",
+            jp: "Yon-ren",
+            count: 1,
+            stones: [[2, 0], [2, 1], [2, 2], [2, 3]],
+            desc: "Połóż 4 kamienie obok siebie w linii prostej."
+        },
+        {
+            id: "lions-mouth",
+            type: "shape",
+            name: "Paszcza lwa",
+            jp: "Lion's mouth",
+            count: 1,
+            stones: [[1, 1], [1, 3], [2, 2]],
+            desc: "Połóż 3 kamienie w kształcie V, pozostawiając puste przecięcie wewnątrz."
+        },
+        {
+            id: "ponnuki",
+            type: "shape",
+            name: "Ponnuki (romb)",
+            jp: "Pon-nuki",
+            count: 1,
+            stones: [[1, 2], [2, 1], [2, 3], [3, 2]],
+            desc: "Połóż 4 kamienie w romb otaczający puste przecięcie."
+        },
+        {
+            id: "bamboo",
+            type: "shape",
+            name: "Bambus",
+            jp: "Takefu",
+            count: 1,
+            stones: [[1, 1], [1, 2], [3, 1], [3, 2]],
+            desc: "Połóż 4 kamienie tworzące podwójne połączenie bambusowe."
+        },
+        {
+            id: "square",
+            type: "shape",
+            name: "Kwadrat 2×2",
+            jp: "Shikaku",
+            count: 1,
+            stones: [[1, 1], [1, 2], [2, 1], [2, 2]],
+            desc: "Połóż 4 kamienie w zwartym bloku 2×2."
+        },
+        {
+            id: "big_square",
+            type: "shape",
+            name: "Duży kwadrat",
+            jp: "Shikaku",
+            count: 1,
+            stones: [[1, 1], [1, 3], [3, 1], [3, 3]],
+            desc: "Połóż 4 kamienie w rogach kwadratu 3x3."
+        },
+        {
+            id: "l_shape",
+            type: "shape",
+            name: "Kształ l",
+            jp: "L-shape",
+            count: 1,
+            stones: [[1, 1], [1, 2], [1, 3], [2, 1]],
+            desc: "Połóż 4 kamienie w kształ L."
+        },
+        {
+            id: "piramid",
+            type: "shape",
+            name: "Piramidka",
+            jp: "Piramid",
+            count: 1,
+            stones: [[2, 2], [1, 2], [3, 2], [2, 1]],
+            desc: "Połóż 4 kamienie w kształ L."
+        },
+        {
+            id: "j_shape",
+            type: "shape",
+            name: "Kształt J",
+            jp: "J-shape",
+            count: 1,
+            stones: [[1, 1], [1, 2], [2, 3], [3, 2]],
+            desc: "Połóż 4 kamienie w kształ J."
+        },
+        {
+            id: "small_j_shape",
+            type: "shape",
+            name: "Kształt małe J",
+            jp: "Small J-shape",
+            count: 1,
+            stones: [[1, 1], [1, 2], [2, 3]],
+            desc: "Połóż 4 kamienie w kształ małe J."
+        },
+        {
+            id: "s_shape",
+            type: "shape",
+            name: "Kształt S",
+            jp: "S-shape",
+            count: 1,
+            stones: [[1, 1], [1, 2], [2, 2], [2, 3]],
+            desc: "Połóż 4 kamienie w kształ S."
+        },
+        {
+            id: "dog_head",
+            type: "shape",
+            name: "Głowa psa",
+            jp: "Dog head",
+            count: 1,
+            stones: [[1, 1], [3, 1], [2, 3]],
+            desc: "Połóż głowę psa."
+        },
+        {
+            id: "horse_head",
+            type: "shape",
+            name: "Głowa konia",
+            jp: "Horse head",
+            count: 1,
+            stones: [[1, 1], [3, 1], [2, 4]],
+            desc: "Połóż głowę konia."
+        },
+        {
+            id: "big_triangle",
+            type: "shape",
+            name: "Duży trójkąt",
+            jp: "Big triangle",
+            count: 1,
+            stones: [[1, 1], [1, 3], [3, 1]],
+            desc: "Połóż duży trójkąt."
+        },
+		
+
+        // 11 kart specjalnych
+        {
+            id: "joker-swap",
+            type: "joker",
+            icon: "🎭",
+            name: "Zamiana koloru",
+            jp: "Joker • Zmiana",
+            count: 1,
+            desc: "Wybierz 1 kamień przeciwnika na planszy i zamień go na swój kamień."
+        },
+        {
+            id: "joker-remove",
+            type: "joker",
+            icon: "💥",
+            name: "Usunięcie kamienia",
+            jp: "Joker • Zbicie",
+            count: 1,
+            desc: "Zdejmij z planszy 1 dowolny kamień (przeciwnika lub własny)."
+        },
+        {
+            id: "joker-shift",
+            type: "joker",
+            icon: "🧭",
+            name: "Przesunięcie",
+            jp: "Joker • Manewr",
+            count: 1,
+            desc: "Przesuń 1 swój istniejący kamień o 1 wolne pole w linii prostej."
+        },
+        {
+            id: "joker-remove-own-three",
+            type: "joker",
+            icon: "💥",
+            name: "Usuń 3 swoje kamienie",
+            jp: "Joker • Zbicie",
+            count: 1,
+            desc: "Zdejmij z planszy 3 własne kamienie."
+        },
+        {
+            id: "joker-remove-opponent-three",
+            type: "joker",
+            icon: "💥",
+            name: "Usuń 3 kamienie przeciwnika",
+            jp: "Joker • Zbicie",
+            count: 1,
+            desc: "Zdejmij z planszy 3 kamienie przeciwnika."
+        },
+        {
+            id: "joker-play-own-one",
+            type: "joker",
+            icon: "⚫",
+            name: "Zagraj 1 kamień w swoim kolorze",
+            jp: "Joker • Własny kolor",
+            count: 1,
+            desc: "Połóż 1 kamień w swoim kolorze na dowolnym wolnym przecięciu."
+        },
+        {
+            id: "joker-play-own-two",
+            type: "joker",
+            icon: "⚫",
+            name: "Zagraj 2 kamienie w swoim kolorze",
+            jp: "Joker • Własny kolor",
+            count: 1,
+            desc: "Połóż 2 kamienie w swoim kolorze na wolnych przecięciach."
+        },
+        {
+            id: "joker-play-own-three",
+            type: "joker",
+            icon: "⚫",
+            name: "Zagraj 3 kamienie w swoim kolorze",
+            jp: "Joker • Własny kolor",
+            count: 1,
+            desc: "Połóż 3 kamienie w swoim kolorze na wolnych przecięciach."
+        },
+        {
+            id: "joker-play-opponent-one",
+            type: "joker",
+            icon: "⚪",
+            name: "Zagraj 1 kamień w kolorze przeciwnika",
+            jp: "Joker • Kolor przeciwnika",
+            count: 1,
+            desc: "Połóż 1 kamień w kolorze przeciwnika na dowolnym wolnym przecięciu."
+        },
+        {
+            id: "joker-play-opponent-two",
+            type: "joker",
+            icon: "⚪",
+            name: "Zagraj 2 kamienie w kolorze przeciwnika",
+            jp: "Joker • Kolor przeciwnika",
+            count: 1,
+            desc: "Połóż 2 kamienie w kolorze przeciwnika na wolnych przecięciach."
+        },
+        {
+            id: "joker-play-opponent-three",
+            type: "joker",
+            icon: "⚪",
+            name: "Zagraj 3 kamienie w kolorze przeciwnika",
+            jp: "Joker • Kolor przeciwnika",
+            count: 1,
+            desc: "Połóż 3 kamienie w kolorze przeciwnika na wolnych przecięciach."
+        }
+    ];
+
+    /* Stan aplikacji */
+    const state = {
+        initialized: false,
+        handLimit: 5,
+        pendingHandLimit: 5,
+        activePlayer: "black",
+        hideCards: false,
+        handoffPending: false,
+        lastActionSummary: "",
+        rotationSteps: 0, // 0, 1, 2, 3 (co 90 stopni)
+        mirrored: false,
+        players: {
+            black: { deck: [], hand: [], discard: [], reshuffles: 0, lastPlayed: null },
+            white: { deck: [], hand: [], discard: [], reshuffles: 0, lastPlayed: null }
+        }
+    };
+
+    let toastTimer = null;
+
+    /* Tworzenie pełnej 25-kartowej talii */
+    function createDeck() {
+        const cards = [];
+        let uid = 1;
+        for (const tpl of CARD_TEMPLATES) {
+            for (let i = 0; i < tpl.count; i++) {
+                cards.push({
+                    uid: `${tpl.id}-${uid++}`,
+                    ...tpl
+                });
+            }
+        }
+        return shuffleArray(cards);
+    }
+
+    /* Tasowanie Fishera-Yatesa */
+    function shuffleArray(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const temp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = temp;
+        }
+        return arr;
+    }
+
+    /* Transformacja współrzędnych (obrót i odbicie lustrzane na siatce 0..4) */
+    function transformCoords(coords, rotationSteps, mirrored) {
+        return coords.map(([r, c]) => {
+            let nr = r;
+            let nc = mirrored ? (4 - c) : c;
+            for (let s = 0; s < rotationSteps; s++) {
+                const prevR = nr;
+                nr = nc;
+                nc = 4 - prevR;
+            }
+            return [nr, nc];
+        });
+    }
+
+    /* Generowanie czystego wektorowego SVG 5x5 dla karty kształtu */
+    function renderShapeSVG(stones, stoneColor, rotationSteps = 0, mirrored = false) {
+        const transformed = transformCoords(stones, rotationSteps, mirrored);
+        const lines = [];
+        for (let i = 0; i < 5; i++) {
+            const pos = 16 + i * 17;
+            lines.push(`<line x1="16" y1="${pos}" x2="84" y2="${pos}" stroke="#4a3316" stroke-width="1.3" />`);
+            lines.push(`<line x1="${pos}" y1="16" x2="${pos}" y2="84" stroke="#4a3316" stroke-width="1.3" />`);
+        }
+
+        const circles = transformed.map(([r, c]) => {
+            const cx = 16 + c * 17;
+            const cy = 16 + r * 17;
+            if (stoneColor === "white") {
+                return `<circle cx="${cx}" cy="${cy}" r="7.2" fill="#f9f7f2" stroke="#3b332b" stroke-width="1.4" />`;
+            }
+            return `<circle cx="${cx}" cy="${cy}" r="7.2" fill="#171513" stroke="#57514b" stroke-width="1" />`;
+        }).join("");
+
+        return `
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="100" height="100" fill="#dca85e" />
+                ${lines.join("")}
+                <circle cx="50" cy="50" r="2" fill="#4a3316" />
+                ${circles}
+            </svg>
+        `;
+    }
+
+    /* Wyświetlanie komunikatu toast */
+    function showToast(message) {
+        const el = document.getElementById("toast-bar");
+        el.textContent = message;
+        el.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            el.classList.remove("visible");
+        }, 3200);
+    }
+
+    function playerLabel(color) {
+        return color === "black" ? "Czarny" : "Biały";
+    }
+
+    /* Automatyczne przetasowanie stosu odrzuconych wyłącznie po wyczerpaniu talii */
+    function refillDeckIfEmpty(color) {
+        const p = state.players[color];
+        if (p.deck.length === 0 && p.discard.length > 0) {
+            p.deck = shuffleArray(p.discard);
+            p.discard = [];
+            p.reshuffles += 1;
+            showToast(`♻️ Talia gracza ${playerLabel(color)} wyczerpała się — automatycznie przetasowano (${p.reshuffles}×).`);
+            return true;
+        }
+        return false;
+    }
+
+    /* Automatyczne dobranie kart do ustalonego limitu ręki */
+    function topUpHand(color) {
+        const p = state.players[color];
+        let reshuffled = refillDeckIfEmpty(color);
+        while (p.hand.length < state.handLimit && p.deck.length > 0) {
+            p.hand.push(p.deck.pop());
+            if (refillDeckIfEmpty(color)) {
+                reshuffled = true;
+            }
+        }
+        return reshuffled;
+    }
+
+    /* Rozpoczęcie nowej partii */
+    function startNewGame(limit) {
+        state.handLimit = limit;
+        state.pendingHandLimit = limit;
+        state.initialized = true;
+        state.activePlayer = "black";
+        state.hideCards = false;
+        state.handoffPending = false;
+        state.lastActionSummary = "";
+        state.rotationSteps = 0;
+        state.mirrored = false;
+
+        for (const color of ["black", "white"]) {
+            const deck = createDeck();
+            const hand = deck.splice(0, limit);
+            state.players[color] = {
+                deck,
+                hand,
+                discard: [],
+                reshuffles: 0,
+                lastPlayed: null
+            };
+        }
+
+        closeSetupModal();
+        renderAll();
+        showToast(`Rozpoczęto nową grę! Rozmiar ręki: ${limit} ${limit === 1 ? "karta" : limit < 5 ? "karty" : "kart"}.`);
+    }
+
+    /* Zagranie karty z ręki */
+    function playCard(cardIndex) {
+        const color = state.activePlayer;
+        const p = state.players[color];
+        if (cardIndex < 0 || cardIndex >= p.hand.length) return;
+
+        const [played] = p.hand.splice(cardIndex, 1);
+        p.discard.push(played);
+        p.lastPlayed = played;
+
+        const reshuffled = topUpHand(color);
+        const nextPlayer = color === "black" ? "white" : "black";
+
+        state.activePlayer = nextPlayer;
+        state.hideCards = true;
+        state.handoffPending = true;
+        state.lastActionSummary = `${playerLabel(color)} zagrał kartę: „${played.name}”`;
+        state.rotationSteps = 0;
+        state.mirrored = false;
+
+        renderAll();
+
+        if (!reshuffled) {
+            showToast(`${playerLabel(color)} zagrał: „${played.name}”. Przekaż urządzenie graczowi: ${playerLabel(nextPlayer)}.`);
+        }
+    }
+
+    /* Odrzucenie karty z ręki */
+    function discardCard(cardIndex) {
+        const color = state.activePlayer;
+        const p = state.players[color];
+        if (cardIndex < 0 || cardIndex >= p.hand.length) return;
+
+        const [discarded] = p.hand.splice(cardIndex, 1);
+        p.discard.push(discarded);
+
+        const reshuffled = topUpHand(color);
+        const nextPlayer = color === "black" ? "white" : "black";
+
+        state.activePlayer = nextPlayer;
+        state.hideCards = true;
+        state.handoffPending = true;
+        state.lastActionSummary = `${playerLabel(color)} odrzucił kartę: „${discarded.name}”`;
+        state.rotationSteps = 0;
+        state.mirrored = false;
+
+        renderAll();
+
+        if (!reshuffled) {
+            showToast(`${playerLabel(color)} odrzucił: „${discarded.name}”. Przekaż urządzenie graczowi: ${playerLabel(nextPlayer)}.`);
+        }
+    }
+
+    /* Renderowanie sekcji ostatnio zagranych kart na stole */
+    function renderLastPlayedSlot(color) {
+        const card = state.players[color].lastPlayed;
+        const previewEl = document.getElementById(`last-preview-${color}`);
+        const nameEl = document.getElementById(`last-name-${color}`);
+        const descEl = document.getElementById(`last-desc-${color}`);
+
+        if (!card) {
+            previewEl.innerHTML = `<span style="color:var(--text-muted);font-size:0.85rem;">—</span>`;
+            nameEl.textContent = "Brak zagrania";
+            descEl.textContent = "Zagraj kartę z ręki, aby pojawiła się na stole.";
+            return;
+        }
+
+        if (card.type === "shape") {
+            previewEl.innerHTML = renderShapeSVG(card.stones, color, 0, false);
+        } else {
+            previewEl.innerHTML = `<span style="font-size:1.65rem;">${card.icon}</span>`;
+        }
+        nameEl.textContent = card.name;
+        descEl.textContent = card.desc;
+    }
+
+    /* Podgląd pełnego składu talii, niezależny od aktualnej ręki gracza */
+    function renderDeckPreview() {
+        const container = document.getElementById("deck-preview-grid");
+        const cardsHtml = CARD_TEMPLATES.map((card) => {
+            const visualHtml = card.type === "shape"
+                ? `<div class="card-diagram">${renderShapeSVG(card.stones, "black", 0, false)}</div>`
+                : `<div class="joker-emblem">${card.icon}<span>Karta specjalna</span></div>`;
+
+            return `
+                <article class="go-card ${card.type === "joker" ? "joker" : ""}">
+                    <div>
+                        <div class="card-top">
+                            <span class="card-badge">${card.type === "shape" ? "Kształt" : "Joker"}</span>
+                            <span class="card-jp">${card.jp}</span>
+                        </div>
+                        <h3 class="card-name">${card.name}</h3>
+                    </div>
+                    ${visualHtml}
+                    <p class="card-desc">${card.desc}</p>
+                </article>
+            `;
+        }).join("");
+
+        container.innerHTML = cardsHtml;
+    }
+
+    /* Renderowanie kart na ręce aktywnego gracza */
+    function renderHand() {
+        const color = state.activePlayer;
+        const p = state.players[color];
+        const container = document.getElementById("hand-container");
+        const handLabel = color === "black" ? "Czarne" : "Białe";
+
+        if (state.hideCards) {
+            const titleText = state.handoffPending
+                ? `Przekaż urządzenie — tura gracza: ${playerLabel(color)} (${handLabel})`
+                : `Karty gracza ${playerLabel(color)} są ukryte`;
+            const descText = state.handoffPending
+                ? `${state.lastActionSummary}. Gdy ${playerLabel(color)} przejmie urządzenie, kliknij poniższy przycisk, aby odsłonić swoją rękę.`
+                : `Możesz teraz bezpiecznie przekazać urządzenie drugiemu graczowi lub kliknąć przycisk poniżej, aby odsłonić swoją rękę.`;
+
+            container.innerHTML = `
+                <div class="hidden-hand-banner">
+                    <div style="font-size:2.4rem;">🔄</div>
+                    <h3>${titleText}</h3>
+                    <p>${descText}</p>
+                    <button type="button" class="btn btn-gold handoff-btn" id="btn-reveal-inline">
+                        <span class="stone-dot ${color}"></span>
+                        <span>👁️ Pokaż rękę: ${handLabel}</span>
+                    </button>
+                </div>
+            `;
+            document.getElementById("btn-reveal-inline").addEventListener("click", () => {
+                state.hideCards = false;
+                state.handoffPending = false;
+                renderAll();
+            });
+            return;
+        }
+
+        if (p.hand.length === 0) {
+            container.innerHTML = `<div class="hidden-hand-banner"><p>Brak kart na ręce.</p></div>`;
+            return;
+        }
+
+        const grid = document.createElement("div");
+        grid.className = "cards-grid";
+
+        p.hand.forEach((card, idx) => {
+            const cardEl = document.createElement("article");
+            cardEl.className = `go-card ${card.type === "joker" ? "joker" : ""}`;
+
+            const visualHtml = card.type === "shape"
+                ? `<div class="card-diagram">${renderShapeSVG(card.stones, color, state.rotationSteps, state.mirrored)}</div>`
+                : `<div class="joker-emblem">${card.icon}<span>Karta specjalna</span></div>`;
+
+            cardEl.innerHTML = `
+                <div>
+                    <div class="card-top">
+                        <span class="card-badge">${card.type === "shape" ? "Kształt" : "Joker"}</span>
+                        <span class="card-jp">${card.jp}</span>
+                    </div>
+                    <h3 class="card-name">${card.name}</h3>
+                </div>
+                ${visualHtml}
+                <p class="card-desc">${card.desc}</p>
+                <div class="card-actions">
+                    <button type="button" class="btn btn-green" data-action="play" data-index="${idx}">Zagraj kartę</button>
+                    <button type="button" class="btn btn-red" data-action="discard" data-index="${idx}" title="Odrzuć i dobierz nową">Odrzuć</button>
+                </div>
+            `;
+
+            grid.appendChild(cardEl);
+        });
+
+        container.innerHTML = "";
+        container.appendChild(grid);
+    }
+
+    /* Główna funkcja aktualizująca cały interfejs */
+    function renderAll() {
+        const active = state.activePlayer;
+        const p = state.players[active];
+
+        // Zakładki graczy
+        document.getElementById("tab-black").classList.toggle("active", active === "black");
+        document.getElementById("tab-white").classList.toggle("active", active === "white");
+
+        for (const c of ["black", "white"]) {
+            const pl = state.players[c];
+            document.getElementById(`tab-${c}-hand`).textContent = `${pl.hand.length}/${state.handLimit}`;
+            document.getElementById(`tab-${c}-deck`).textContent = pl.deck.length;
+            document.getElementById(`tab-${c}-reshuffle`).textContent = pl.reshuffles;
+        }
+
+        // Statystyki talii aktywnego gracza
+        document.getElementById("deck-panel-title").textContent = `Talia gracza: ${playerLabel(active)}`;
+        document.getElementById("hand-limit-label").textContent = `Limit ręki: ${state.handLimit}`;
+        document.getElementById("stat-deck").textContent = p.deck.length;
+        document.getElementById("stat-discard").textContent = p.discard.length;
+        document.getElementById("stat-reshuffles").textContent = p.reshuffles;
+
+        // Nagłówek ręki i przyciski pomocnicze
+        const dot = document.getElementById("hand-player-dot");
+        dot.className = `stone-dot ${active}`;
+        document.getElementById("hand-heading").textContent = `Karty na ręce: ${playerLabel(active)} (${p.hand.length}/${state.handLimit})`;
+
+        document.getElementById("btn-rotate").textContent = `↻ Obróć układy (${state.rotationSteps * 90}°)`;
+        document.getElementById("btn-mirror").textContent = state.mirrored ? "⇄ Odbicie: WŁ." : "⇄ Odbicie lustrzane";
+
+        renderLastPlayedSlot("black");
+        renderLastPlayedSlot("white");
+        renderHand();
+    }
+
+    /* Obsługa modali */
+    function openSetupModal() {
+        state.pendingHandLimit = state.handLimit;
+        updateSizeButtons();
+        document.getElementById("btn-cancel-setup").style.display = state.initialized ? "inline-flex" : "none";
+        document.getElementById("setup-modal").classList.add("open");
+    }
+
+    function closeSetupModal() {
+        document.getElementById("setup-modal").classList.remove("open");
+    }
+
+    function updateSizeButtons() {
+        const n = state.pendingHandLimit;
+        document.getElementById("setup-selected-label").textContent =
+            `${n} ${n === 1 ? "karta" : n < 5 ? "karty" : "kart"}`;
+        document.querySelectorAll("#size-grid .size-btn").forEach(btn => {
+            btn.classList.toggle("selected", Number(btn.dataset.size) === n);
+        });
+    }
+
+    /* Podpięcie zdarzeń po załadowaniu DOM */
+    document.addEventListener("DOMContentLoaded", () => {
+        renderDeckPreview();
+
+        // Przełączanie graczy
+        document.getElementById("tab-black").addEventListener("click", () => {
+            state.activePlayer = "black";
+            renderAll();
+        });
+        document.getElementById("tab-white").addEventListener("click", () => {
+            state.activePlayer = "white";
+            renderAll();
+        });
+
+        // Kontrolki widoku kart
+        document.getElementById("btn-rotate").addEventListener("click", () => {
+            state.rotationSteps = (state.rotationSteps + 1) % 4;
+            renderAll();
+        });
+        document.getElementById("btn-mirror").addEventListener("click", () => {
+            state.mirrored = !state.mirrored;
+            renderAll();
+        });
+
+        // Delegacja kliknięć Zagraj / Odrzuć na kartach
+        document.getElementById("hand-container").addEventListener("click", (e) => {
+            const btn = e.target.closest("button[data-action]");
+            if (!btn) return;
+            const idx = Number(btn.dataset.index);
+            if (btn.dataset.action === "play") {
+                playCard(idx);
+            } else if (btn.dataset.action === "discard") {
+                discardCard(idx);
+            }
+        });
+
+        // Wybór rozmiaru ręki 1-7
+        document.getElementById("size-grid").addEventListener("click", (e) => {
+            const btn = e.target.closest(".size-btn");
+            if (!btn) return;
+            state.pendingHandLimit = Number(btn.dataset.size);
+            updateSizeButtons();
+        });
+
+        document.getElementById("btn-start-game").addEventListener("click", () => {
+            startNewGame(state.pendingHandLimit);
+        });
+
+        document.getElementById("btn-cancel-setup").addEventListener("click", closeSetupModal);
+        document.getElementById("btn-new-game").addEventListener("click", openSetupModal);
+
+        // Modal zasad
+        const rulesModal = document.getElementById("rules-modal");
+        document.getElementById("btn-rules").addEventListener("click", () => rulesModal.classList.add("open"));
+        document.getElementById("btn-close-rules").addEventListener("click", () => rulesModal.classList.remove("open"));
+        rulesModal.addEventListener("click", (e) => {
+            if (e.target === rulesModal) rulesModal.classList.remove("open");
+        });
+    });
+})();
+</script>
+</body>
+</html>
