@@ -860,7 +860,6 @@
             <div class="hand-controls">
                 <button type="button" class="btn" id="btn-rotate" title="Obróć podgląd wszystkich kształtów o 90°">↻ Obróć układy (0°)</button>
                 <button type="button" class="btn" id="btn-mirror" title="Odbij lustrzanie podgląd kształtów">⇄ Odbicie lustrzane</button>
-                <button type="button" class="btn" id="btn-toggle-hide">🙈 Ukryj karty</button>
             </div>
         </div>
 
@@ -1466,7 +1465,6 @@
 
         document.getElementById("btn-rotate").textContent = `↻ Obróć układy (${state.rotationSteps * 90}°)`;
         document.getElementById("btn-mirror").textContent = state.mirrored ? "⇄ Odbicie: WŁ." : "⇄ Odbicie lustrzane";
-        document.getElementById("btn-toggle-hide").textContent = state.hideCards ? "👁️ Pokaż karty" : "🙈 Ukryj karty";
 
         renderLastPlayedSlot("black");
         renderLastPlayedSlot("white");
@@ -1513,13 +1511,6 @@
         });
         document.getElementById("btn-mirror").addEventListener("click", () => {
             state.mirrored = !state.mirrored;
-            renderAll();
-        });
-        document.getElementById("btn-toggle-hide").addEventListener("click", () => {
-            state.hideCards = !state.hideCards;
-            if (!state.hideCards) {
-                state.handoffPending = false;
-            }
             renderAll();
         });
 
