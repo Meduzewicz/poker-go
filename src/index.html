@@ -743,9 +743,39 @@
             margin-top: 6px;
         }
 
+        .deck-preview-modal {
+            max-width: 980px;
+        }
+
+        .deck-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .deck-preview-grid .go-card {
+            min-height: 245px;
+        }
+
+        .deck-preview-grid .card-diagram,
+        .deck-preview-grid .joker-emblem {
+            max-width: 112px;
+        }
+
+        .deck-preview-grid .card-desc {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
         @media (max-width: 480px) {
             .deck-manifest {
                 grid-template-columns: 1fr;
+            }
+
+            .deck-preview-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
     </style>
@@ -763,7 +793,7 @@
             </div>
         </div>
         <div class="topbar-actions">
-            <button type="button" class="btn" id="btn-rules">📖 Zasady i spis talii</button>
+            <button type="button" class="btn" id="btn-rules">🃏 Podgląd talii</button>
             <button type="button" class="btn btn-gold" id="btn-new-game">🔄 Nowa gra</button>
         </div>
     </header>
@@ -897,62 +927,13 @@
     </div>
 </div>
 
-<!-- Modal zasad i spisu 25 kart -->
+<!-- Podgląd wszystkich kart w talii -->
 <div class="modal-backdrop" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-title">
-    <div class="modal-card">
-        <h2 id="rules-title">Zasady Joker Go (Dango) i skład talii</h2>
-        <p>Każdy gracz posiada własną, niezależną talię 25 kart. Każda karta występuje w niej tylko raz.</p>
+    <div class="modal-card deck-preview-modal">
+        <h2 id="rules-title">Podgląd całej talii — 25 kart</h2>
+        <p>Każda karta pokazana poniżej występuje w talii każdego gracza dokładnie raz.</p>
 
-        <div class="rules-list">
-            <div class="rules-block">
-                <h4>1. Przebieg tury i obieg talii</h4>
-                <ul>
-                    <li>Gracze ustalają rozmiar ręki przed grą (<strong>1–7 kart</strong>, domyślnie 5).</li>
-                    <li>W swojej turze zagrywasz 1 kartę i wykonujesz jej układ lub efekt na planszy Go.</li>
-                    <li>Po zagraniu lub odrzuceniu karty system <strong>automatycznie dobiera</strong> kolejną kartę z Twojej talii.</li>
-                    <li>Gdy talia się wyczerpie (0 kart), stos odrzuconych zostaje <strong>automatycznie przetasowany</strong>, a licznik przetasowań rośnie o 1.</li>
-                </ul>
-            </div>
-
-            <div class="rules-block">
-                <h4>2. Układanie kształtów na gobanie</h4>
-                <ul>
-                    <li>Kształty z kart można dowolnie <strong>obracać oraz odbijać lustrzanie</strong> (użyj przycisków nad ręką, aby ułatwić podgląd).</li>
-                    <li>Wszystkie przecięcia wymagane przez układ muszą być puste, chyba że karta specjalna stanowi inaczej.</li>
-                </ul>
-            </div>
-
-            <div class="rules-block">
-                <h4>3. Pełny skład talii (25 kart na gracza)</h4>
-                <div class="deck-manifest">
-                    <div>• Pojedynczy kamień ×1</div>
-                    <div>• Nobi (2 w linii) ×1</div>
-                    <div>• Kosumi (skos) ×1</div>
-                    <div>• Ikken tobi (skok o 1) ×1</div>
-                    <div>• Keima (skok konia) ×1</div>
-                    <div>• Niken tobi (skok o 2) ×1</div>
-                    <div>• Ogeima (długi skok konia) ×1</div>
-                    <div>• L-kształt ×1</div>
-                    <div>• 3 w linii (Dango) ×1</div>
-                    <div>• 4 w linii ×1</div>
-                    <div>• Paszcza lwa ×1</div>
-                    <div>• Ponnuki (romb) ×1</div>
-                    <div>• Złącze bambusowe ×1</div>
-                    <div>• Kwadrat 2×2 ×1</div>
-                    <div>• <strong>Zamiana koloru ×1</strong></div>
-                    <div>• <strong>Usunięcie kamienia ×1</strong></div>
-                    <div>• <strong>Przesunięcie kamienia ×1</strong></div>
-                    <div>• <strong>Usuń 3 swoje kamienie ×1</strong></div>
-                    <div>• <strong>Usuń 3 kamienie przeciwnika ×1</strong></div>
-                    <div>• <strong>Zagraj 1 kamień w swoim kolorze ×1</strong></div>
-                    <div>• <strong>Zagraj 2 kamienie w swoim kolorze ×1</strong></div>
-                    <div>• <strong>Zagraj 3 kamienie w swoim kolorze ×1</strong></div>
-                    <div>• <strong>Zagraj 1 kamień w kolorze przeciwnika ×1</strong></div>
-                    <div>• <strong>Zagraj 2 kamienie w kolorze przeciwnika ×1</strong></div>
-                    <div>• <strong>Zagraj 3 kamienie w kolorze przeciwnika ×1</strong></div>
-                </div>
-            </div>
-        </div>
+        <div class="deck-preview-grid" id="deck-preview-grid"></div>
 
         <div class="modal-footer">
             <button type="button" class="btn btn-gold" id="btn-close-rules">Zamknij</button>
@@ -1527,6 +1508,32 @@
         descEl.textContent = card.desc;
     }
 
+    /* Podgląd pełnego składu talii, niezależny od aktualnej ręki gracza */
+    function renderDeckPreview() {
+        const container = document.getElementById("deck-preview-grid");
+        const cardsHtml = CARD_TEMPLATES.map((card) => {
+            const visualHtml = card.type === "shape"
+                ? `<div class="card-diagram">${renderShapeSVG(card.stones, "black", 0, false)}</div>`
+                : `<div class="joker-emblem">${card.icon}<span>Karta specjalna</span></div>`;
+
+            return `
+                <article class="go-card ${card.type === "joker" ? "joker" : ""}">
+                    <div>
+                        <div class="card-top">
+                            <span class="card-badge">${card.type === "shape" ? "Kształt" : "Joker"}</span>
+                            <span class="card-jp">${card.jp}</span>
+                        </div>
+                        <h3 class="card-name">${card.name}</h3>
+                    </div>
+                    ${visualHtml}
+                    <p class="card-desc">${card.desc}</p>
+                </article>
+            `;
+        }).join("");
+
+        container.innerHTML = cardsHtml;
+    }
+
     /* Renderowanie kart na ręce aktywnego gracza */
     function renderHand() {
         const color = state.activePlayer;
@@ -1659,6 +1666,8 @@
 
     /* Podpięcie zdarzeń po załadowaniu DOM */
     document.addEventListener("DOMContentLoaded", () => {
+        renderDeckPreview();
+
         // Przełączanie graczy
         document.getElementById("tab-black").addEventListener("click", () => {
             state.activePlayer = "black";
