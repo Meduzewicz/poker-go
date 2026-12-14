@@ -964,7 +964,7 @@
             name: "Wydłużenie",
             jp: "Nobi",
             count: 1,
-            stones: [[2, 1], [2, 2]],
+            stones: [[2, 2], [2, 3]],
             desc: "Połóż 2 kamienie stykające się bezpośrednio w linii prostej."
         },
         {
@@ -982,7 +982,7 @@
             name: "4 w linii",
             jp: "Yon-ren",
             count: 1,
-            stones: [[2, 0], [2, 1], [2, 2], [2, 3]],
+            stones: [[2, 1], [2, 2], [2, 3], [2, 4]],
             desc: "Połóż 4 kamienie obok siebie w linii prostej."
         },
         {
@@ -991,7 +991,7 @@
             name: "Kosumi",
             jp: "Kosumi",
             count: 1,
-            stones: [[1, 1], [2, 2]],
+            stones: [[3, 3], [2, 2]],
             desc: "Połóż 2 kamienie po przekątnej."
         },
         {
@@ -1027,7 +1027,7 @@
             name: "Skok konia (Keima)",
             jp: "Keima",
             count: 1,
-            stones: [[1, 1], [2, 3]],
+            stones: [[2, 1], [3, 3]],
             desc: "Połóż 2 kamienie w układzie skoczka szachowego (2×1)."
         },
         {
@@ -1036,7 +1036,7 @@
             name: "Długi skok konia",
             jp: "Ogeima",
             count: 1,
-            stones: [[1, 1], [2, 4]],
+            stones: [[2, 1], [3, 4]],
             desc: "Połóż 2 kamienie w wydłużonym skoku konia (3×1)."
         },
         {
@@ -1045,7 +1045,7 @@
             name: "Trójkąt",
             jp: "Triangle",
             count: 1,
-            stones: [[1, 1], [2, 1], [2, 2]],
+            stones: [[2, 2], [3, 2], [3, 3]],
             desc: "Połóż trójkąt."
         },
         {
@@ -1054,7 +1054,7 @@
             name: "Paszcza lwa",
             jp: "Lion's mouth",
             count: 1,
-            stones: [[1, 1], [1, 3], [2, 2]],
+            stones: [[2, 1], [2, 3], [3, 2]],
             desc: "Połóż 3 kamienie w kształcie V, pozostawiając puste przecięcie wewnątrz."
         },
         {
@@ -1072,16 +1072,16 @@
             name: "Bambus",
             jp: "Takefu",
             count: 1,
-            stones: [[1, 1], [1, 2], [3, 1], [3, 2]],
+            stones: [[1, 2], [1, 3], [3, 2], [3, 3]],
             desc: "Połóż 4 kamienie tworzące podwójne połączenie bambusowe."
         },
         {
-            id: "square",
+            id: "dango",
             type: "shape",
             name: "Klucha",
             jp: "Dango",
             count: 1,
-            stones: [[1, 1], [1, 2], [2, 1], [2, 2]],
+            stones: [[2, 2], [2, 3], [3, 2], [3, 3]],
             desc: "Połóż 4 kamienie w zwartym bloku 2×2."
         },
         {
@@ -1099,8 +1099,8 @@
             name: "Kształ L",
             jp: "L-shape",
             count: 1,
-            stones: [[1, 1], [1, 2], [1, 3], [2, 1]],
-            desc: "Połóż 4 kamienie w kształt piramidy."
+            stones: [[2, 1], [2, 2], [2, 3], [3, 1]],
+            desc: "Połóż 4 kamienie w kształt L."
         },
         {
             id: "piramid",
@@ -1108,8 +1108,8 @@
             name: "Piramidka",
             jp: "Piramid",
             count: 1,
-            stones: [[2, 2], [1, 2], [3, 2], [2, 1]],
-            desc: "Połóż 4 kamienie w kształ L."
+            stones: [[2, 3], [1, 3], [3, 3], [2, 2]],
+            desc: "Połóż 4 kamienie w kształ piramidy."
         },
         {
             id: "j_shape",
@@ -1126,7 +1126,7 @@
             name: "Kształt małe J",
             jp: "Small J-shape",
             count: 1,
-            stones: [[1, 1], [1, 2], [2, 3]],
+            stones: [[2, 1], [2, 2], [3, 3]],
             desc: "Połóż 4 kamienie w kształ małe J."
         },
         {
@@ -1135,7 +1135,7 @@
             name: "Kształt S",
             jp: "S-shape",
             count: 1,
-            stones: [[1, 1], [1, 2], [2, 2], [2, 3]],
+            stones: [[2, 1], [2, 2], [3, 2], [3, 3]],
             desc: "Połóż 4 kamienie w kształ S."
         },
         {
@@ -1162,7 +1162,7 @@
             name: "Duży trójkąt",
             jp: "Big triangle",
             count: 1,
-            stones: [[1, 1], [1, 3], [3, 1]],
+            stones: [[2, 2], [2, 4], [4, 2]],
             desc: "Połóż duży trójkąt."
         },
 		
@@ -1328,39 +1328,44 @@
             return [nr, nc];
         });
     }
-
-    /* Generowanie czystego wektorowego SVG 5x5 dla karty kształtu */
-    function renderShapeSVG(stones, stoneColor, rotationSteps = 0, mirrored = false) {
-		const gridSize = 6; // Nowy rozmiar siatki (np. 4, 5 lub 6)
+	
+	/* Generowanie czystego wektorowego SVG dla karty kształtu (siatka gridSize x gridSize) */
+	function renderShapeSVG(stones, stoneColor, rotationSteps = 0, mirrored = false) {
+		const gridSize = 6; // Liczba linii w poziomie i pionie (np. 4, 5 lub 6)
 		const padding = 14;
 		const step = 18;
 		const svgSize = padding * 2 + step * (gridSize - 1);
-        const transformed = transformCoords(stones, rotationSteps, mirrored);
-        const lines = [];
-        for (let i = 0; i < gridSize; i++) {
-            const pos = 16 + i * 17;
-            lines.push(`<line x1="16" y1="${pos}" x2="84" y2="${pos}" stroke="#4a3316" stroke-width="1.3" />`);
-            lines.push(`<line x1="${pos}" y1="16" x2="${pos}" y2="84" stroke="#4a3316" stroke-width="1.3" />`);
-        }
+		const endPos = svgSize - padding;
+		const center = svgSize / 2;
 
-        const circles = transformed.map(([r, c]) => {
-            const cx = 16 + c * 17;
-            const cy = 16 + r * 17;
-            if (stoneColor === "white") {
-                return `<circle cx="${cx}" cy="${cy}" r="7.2" fill="#f9f7f2" stroke="#3b332b" stroke-width="1.4" />`;
-            }
-            return `<circle cx="${cx}" cy="${cy}" r="7.2" fill="#171513" stroke="#57514b" stroke-width="1" />`;
-        }).join("");
+		const transformed = transformCoords(stones, rotationSteps, mirrored);
+		const lines = [];
 
-        return `
-            <svg viewBox="0 0 ${svgSize} ${svgSize}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <rect width="100" height="100" fill="#dca85e" />
-                ${lines.join("")}
-                <circle cx="50" cy="50" r="2" fill="#4a3316" />
-                ${circles}
-            </svg>
-        `;
-    }
+		for (let i = 0; i < gridSize; i++) {
+			const pos = padding + i * step;
+			lines.push(`<line x1="${padding}" y1="${pos}" x2="${endPos}" y2="${pos}" stroke="#4a3316" stroke-width="1.3" />`);
+			lines.push(`<line x1="${pos}" y1="${padding}" x2="${pos}" y2="${endPos}" stroke="#4a3316" stroke-width="1.3" />`);
+		}
+
+		const stoneRadius = Math.min(7.2, step * 0.4);
+		const circles = transformed.map(([r, c]) => {
+			const cx = padding + c * step;
+			const cy = padding + r * step;
+			if (stoneColor === "white") {
+				return `<circle cx="${cx}" cy="${cy}" r="${stoneRadius}" fill="#f9f7f2" stroke="#3b332b" stroke-width="1.4" />`;
+			}
+			return `<circle cx="${cx}" cy="${cy}" r="${stoneRadius}" fill="#171513" stroke="#57514b" stroke-width="1" />`;
+		}).join("");
+
+		return `
+			<svg viewBox="0 0 ${svgSize} ${svgSize}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+				<rect width="${svgSize}" height="${svgSize}" fill="#dca85e" />
+				${lines.join("")}
+				<!-- <circle cx="${center}" cy="${center}" r="2" fill="#4a3316" /> -->
+				${circles}
+			</svg>
+		`;
+	}
 
     /* Wyświetlanie komunikatu toast */
     function showToast(message) {
