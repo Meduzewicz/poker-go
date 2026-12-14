@@ -759,7 +759,7 @@
             <div class="brand-logo" aria-hidden="true">⚫⚪</div>
             <div class="brand-title">
                 <h1>Joker Go (Dango) — Symulator Talii</h1>
-                <p>Dwie talie po 22 karty do gry obok fizycznej planszy Go</p>
+                <p>Dwie talie po 25 kart do gry obok fizycznej planszy Go</p>
             </div>
         </div>
         <div class="topbar-actions">
@@ -777,7 +777,7 @@
             </div>
             <div class="player-stats">
                 <span class="pill">Ręka: <strong id="tab-black-hand">5/5</strong></span>
-                <span class="pill">Talia: <strong id="tab-black-deck">22</strong></span>
+                <span class="pill">Talia: <strong id="tab-black-deck">25</strong></span>
                 <span class="pill" title="Liczba przetasowań talii">♻️ <strong id="tab-black-reshuffle">0</strong></span>
             </div>
         </button>
@@ -789,7 +789,7 @@
             </div>
             <div class="player-stats">
                 <span class="pill">Ręka: <strong id="tab-white-hand">5/5</strong></span>
-                <span class="pill">Talia: <strong id="tab-white-deck">22</strong></span>
+                <span class="pill">Talia: <strong id="tab-white-deck">25</strong></span>
                 <span class="pill" title="Liczba przetasowań talii">♻️ <strong id="tab-white-reshuffle">0</strong></span>
             </div>
         </button>
@@ -805,7 +805,7 @@
             </div>
             <div class="deck-status-grid">
                 <div class="stat-tile">
-                    <span class="num" id="stat-deck">22</span>
+                    <span class="num" id="stat-deck">25</span>
                     <span class="lbl">W talii</span>
                 </div>
                 <div class="stat-tile">
@@ -897,11 +897,11 @@
     </div>
 </div>
 
-<!-- Modal zasad i spisu 22 kart -->
+<!-- Modal zasad i spisu 25 kart -->
 <div class="modal-backdrop" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-title">
     <div class="modal-card">
         <h2 id="rules-title">Zasady Joker Go (Dango) i skład talii</h2>
-        <p>Każdy gracz posiada własną, niezależną talię 22 kart. Każda karta występuje w niej tylko raz.</p>
+        <p>Każdy gracz posiada własną, niezależną talię 25 kart. Każda karta występuje w niej tylko raz.</p>
 
         <div class="rules-list">
             <div class="rules-block">
@@ -923,7 +923,7 @@
             </div>
 
             <div class="rules-block">
-                <h4>3. Pełny skład talii (22 karty na gracza)</h4>
+                <h4>3. Pełny skład talii (25 kart na gracza)</h4>
                 <div class="deck-manifest">
                     <div>• Pojedynczy kamień ×1</div>
                     <div>• Nobi (2 w linii) ×1</div>
@@ -932,8 +932,11 @@
                     <div>• Keima (skok konia) ×1</div>
                     <div>• Niken tobi (skok o 2) ×1</div>
                     <div>• Ogeima (długi skok konia) ×1</div>
-                    <div>• Pusty trójkąt ×1</div>
-                    <div>• Dango (3 w linii) ×1</div>
+                    <div>• L-kształt ×1</div>
+                    <div>• 3 w linii (Dango) ×1</div>
+                    <div>• 4 w linii ×1</div>
+                    <div>• Paszcza lwa ×1</div>
+                    <div>• Ponnuki (romb) ×1</div>
                     <div>• Złącze bambusowe ×1</div>
                     <div>• Kwadrat 2×2 ×1</div>
                     <div>• <strong>Zamiana koloru ×1</strong></div>
@@ -961,10 +964,10 @@
 (function () {
     "use strict";
 
-    /* Definicja 22 kart wchodzących w skład talii każdego gracza.
+    /* Definicja 25 kart wchodzących w skład talii każdego gracza.
        Współrzędne kształtów podane są na siatce 5x5 (indeksy 0..4). */
     const CARD_TEMPLATES = [
-        // 11 kart kształtów
+        // 14 kart kształtów
         {
             id: "hoshi",
             type: "shape",
@@ -1029,22 +1032,49 @@
             desc: "Połóż 2 kamienie w wydłużonym skoku konia (3×1)."
         },
         {
-            id: "triangle",
+            id: "l-shape",
             type: "shape",
-            name: "Pusty trójkąt",
-            jp: "Aki-sankaku",
+            name: "L-kształt",
+            jp: "L-shape",
             count: 1,
             stones: [[1, 1], [2, 1], [2, 2]],
-            desc: "Połóż 3 kamienie tworzące kąt prosty (L-kształt)."
+            desc: "Połóż 3 kamienie w kształcie litery L."
         },
         {
-            id: "dango",
+            id: "three-in-line",
             type: "shape",
-            name: "Kluska (Dango)",
+            name: "3 w linii (Dango)",
             jp: "Dango",
             count: 1,
             stones: [[2, 1], [2, 2], [2, 3]],
             desc: "Połóż 3 kamienie w jednym zwartym rzędzie obok siebie."
+        },
+        {
+            id: "four-in-line",
+            type: "shape",
+            name: "4 w linii",
+            jp: "Yon-ren",
+            count: 1,
+            stones: [[2, 0], [2, 1], [2, 2], [2, 3]],
+            desc: "Połóż 4 kamienie obok siebie w linii prostej."
+        },
+        {
+            id: "lions-mouth",
+            type: "shape",
+            name: "Paszcza lwa",
+            jp: "Lion's mouth",
+            count: 1,
+            stones: [[1, 1], [1, 3], [2, 2]],
+            desc: "Połóż 3 kamienie w kształcie V, pozostawiając puste przecięcie wewnątrz."
+        },
+        {
+            id: "ponnuki",
+            type: "shape",
+            name: "Ponnuki (romb)",
+            jp: "Pon-nuki",
+            count: 1,
+            stones: [[1, 2], [2, 1], [2, 3], [3, 2]],
+            desc: "Połóż 4 kamienie w romb otaczający puste przecięcie."
         },
         {
             id: "bamboo",
@@ -1186,7 +1216,7 @@
 
     let toastTimer = null;
 
-    /* Tworzenie pełnej 22-kartowej talii */
+    /* Tworzenie pełnej 25-kartowej talii */
     function createDeck() {
         const cards = [];
         let uid = 1;
