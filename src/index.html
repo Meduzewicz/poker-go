@@ -759,7 +759,7 @@
             <div class="brand-logo" aria-hidden="true">⚫⚪</div>
             <div class="brand-title">
                 <h1>Joker Go (Dango) — Symulator Talii</h1>
-                <p>Dwie talie po 36 kart do gry obok fizycznej planszy Go</p>
+                <p>Dwie talie po 22 karty do gry obok fizycznej planszy Go</p>
             </div>
         </div>
         <div class="topbar-actions">
@@ -777,7 +777,7 @@
             </div>
             <div class="player-stats">
                 <span class="pill">Ręka: <strong id="tab-black-hand">5/5</strong></span>
-                <span class="pill">Talia: <strong id="tab-black-deck">31</strong></span>
+                <span class="pill">Talia: <strong id="tab-black-deck">22</strong></span>
                 <span class="pill" title="Liczba przetasowań talii">♻️ <strong id="tab-black-reshuffle">0</strong></span>
             </div>
         </button>
@@ -789,7 +789,7 @@
             </div>
             <div class="player-stats">
                 <span class="pill">Ręka: <strong id="tab-white-hand">5/5</strong></span>
-                <span class="pill">Talia: <strong id="tab-white-deck">31</strong></span>
+                <span class="pill">Talia: <strong id="tab-white-deck">22</strong></span>
                 <span class="pill" title="Liczba przetasowań talii">♻️ <strong id="tab-white-reshuffle">0</strong></span>
             </div>
         </button>
@@ -805,7 +805,7 @@
             </div>
             <div class="deck-status-grid">
                 <div class="stat-tile">
-                    <span class="num" id="stat-deck">31</span>
+                    <span class="num" id="stat-deck">22</span>
                     <span class="lbl">W talii</span>
                 </div>
                 <div class="stat-tile">
@@ -897,11 +897,11 @@
     </div>
 </div>
 
-<!-- Modal zasad i spisu 36 kart -->
+<!-- Modal zasad i spisu 22 kart -->
 <div class="modal-backdrop" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-title">
     <div class="modal-card">
         <h2 id="rules-title">Zasady Joker Go (Dango) i skład talii</h2>
-        <p>Każdy gracz posiada własną, niezależną talię 36 kart (27 kart kształtów oraz 9 kart specjalnych Jokerów).</p>
+        <p>Każdy gracz posiada własną, niezależną talię 22 kart. Każda karta występuje w niej tylko raz.</p>
 
         <div class="rules-list">
             <div class="rules-block">
@@ -923,26 +923,30 @@
             </div>
 
             <div class="rules-block">
-                <h4>3. Pełny skład talii (36 kart na gracza)</h4>
+                <h4>3. Pełny skład talii (22 karty na gracza)</h4>
                 <div class="deck-manifest">
-                    <div>• Pojedynczy kamień ×3</div>
-                    <div>• Nobi (2 w linii) ×3</div>
-                    <div>• Kosumi (skos) ×3</div>
-                    <div>• Ikken tobi (skok o 1) ×3</div>
-                    <div>• Keima (skok konia) ×3</div>
-                    <div>• Niken tobi (skok o 2) ×2</div>
-                    <div>• Ogeima (długi skok konia) ×2</div>
-                    <div>• Pusty trójkąt ×2</div>
-                    <div>• Dango (3 w linii) ×2</div>
-                    <div>• Złącze bambusowe ×2</div>
-                    <div>• Kwadrat 2×2 ×2</div>
-                    <div>• <strong>Zamiana koloru ×2</strong></div>
-                    <div>• <strong>Usunięcie kamienia ×2</strong></div>
-                    <div>• <strong>Podwójny ruch ×1</strong></div>
-                    <div>• <strong>Blokada (1 kamień) ×1</strong></div>
+                    <div>• Pojedynczy kamień ×1</div>
+                    <div>• Nobi (2 w linii) ×1</div>
+                    <div>• Kosumi (skos) ×1</div>
+                    <div>• Ikken tobi (skok o 1) ×1</div>
+                    <div>• Keima (skok konia) ×1</div>
+                    <div>• Niken tobi (skok o 2) ×1</div>
+                    <div>• Ogeima (długi skok konia) ×1</div>
+                    <div>• Pusty trójkąt ×1</div>
+                    <div>• Dango (3 w linii) ×1</div>
+                    <div>• Złącze bambusowe ×1</div>
+                    <div>• Kwadrat 2×2 ×1</div>
+                    <div>• <strong>Zamiana koloru ×1</strong></div>
+                    <div>• <strong>Usunięcie kamienia ×1</strong></div>
                     <div>• <strong>Przesunięcie kamienia ×1</strong></div>
-                    <div>• <strong>Kradzież karty ×1</strong></div>
-                    <div>• <strong>Lustro (kopia ruchu) ×1</strong></div>
+                    <div>• <strong>Usuń 3 swoje kamienie ×1</strong></div>
+                    <div>• <strong>Usuń 3 kamienie przeciwnika ×1</strong></div>
+                    <div>• <strong>Zagraj 1 kamień w swoim kolorze ×1</strong></div>
+                    <div>• <strong>Zagraj 2 kamienie w swoim kolorze ×1</strong></div>
+                    <div>• <strong>Zagraj 3 kamienie w swoim kolorze ×1</strong></div>
+                    <div>• <strong>Zagraj 1 kamień w kolorze przeciwnika ×1</strong></div>
+                    <div>• <strong>Zagraj 2 kamienie w kolorze przeciwnika ×1</strong></div>
+                    <div>• <strong>Zagraj 3 kamienie w kolorze przeciwnika ×1</strong></div>
                 </div>
             </div>
         </div>
@@ -957,16 +961,16 @@
 (function () {
     "use strict";
 
-    /* Definicja 36 kart wchodzących w skład talii każdego gracza.
+    /* Definicja 22 kart wchodzących w skład talii każdego gracza.
        Współrzędne kształtów podane są na siatce 5x5 (indeksy 0..4). */
     const CARD_TEMPLATES = [
-        // 27 kart kształtów
+        // 11 kart kształtów
         {
             id: "hoshi",
             type: "shape",
             name: "Pojedynczy kamień",
             jp: "Hoshi / Punkt",
-            count: 3,
+            count: 1,
             stones: [[2, 2]],
             desc: "Połóż 1 własny kamień na dowolnym wolnym przecięciu planszy."
         },
@@ -975,7 +979,7 @@
             type: "shape",
             name: "Wydłużenie (Nobi)",
             jp: "Nobi",
-            count: 3,
+            count: 1,
             stones: [[2, 1], [2, 2]],
             desc: "Połóż 2 kamienie stykające się bezpośrednio w linii prostej."
         },
@@ -984,7 +988,7 @@
             type: "shape",
             name: "Skos (Kosumi)",
             jp: "Kosumi",
-            count: 3,
+            count: 1,
             stones: [[1, 1], [2, 2]],
             desc: "Połóż 2 kamienie po przekątnej (na sąsiednich liniach)."
         },
@@ -993,7 +997,7 @@
             type: "shape",
             name: "Skok o 1 (Ikken tobi)",
             jp: "Ikken tobi",
-            count: 3,
+            count: 1,
             stones: [[2, 1], [2, 3]],
             desc: "Połóż 2 kamienie w jednej linii z 1 wolnym polem przerwy."
         },
@@ -1002,7 +1006,7 @@
             type: "shape",
             name: "Skok konia (Keima)",
             jp: "Keima",
-            count: 3,
+            count: 1,
             stones: [[1, 1], [2, 3]],
             desc: "Połóż 2 kamienie w układzie skoczka szachowego (2×1)."
         },
@@ -1011,7 +1015,7 @@
             type: "shape",
             name: "Skok o 2 (Niken tobi)",
             jp: "Niken tobi",
-            count: 2,
+            count: 1,
             stones: [[2, 1], [2, 4]],
             desc: "Połóż 2 kamienie w jednej linii z 2 wolnymi polami przerwy."
         },
@@ -1020,7 +1024,7 @@
             type: "shape",
             name: "Długi skok konia",
             jp: "Ogeima",
-            count: 2,
+            count: 1,
             stones: [[1, 1], [2, 4]],
             desc: "Połóż 2 kamienie w wydłużonym skoku konia (3×1)."
         },
@@ -1029,7 +1033,7 @@
             type: "shape",
             name: "Pusty trójkąt",
             jp: "Aki-sankaku",
-            count: 2,
+            count: 1,
             stones: [[1, 1], [2, 1], [2, 2]],
             desc: "Połóż 3 kamienie tworzące kąt prosty (L-kształt)."
         },
@@ -1038,7 +1042,7 @@
             type: "shape",
             name: "Kluska (Dango)",
             jp: "Dango",
-            count: 2,
+            count: 1,
             stones: [[2, 1], [2, 2], [2, 3]],
             desc: "Połóż 3 kamienie w jednym zwartym rzędzie obok siebie."
         },
@@ -1047,7 +1051,7 @@
             type: "shape",
             name: "Złącze bambusowe",
             jp: "Takefu",
-            count: 2,
+            count: 1,
             stones: [[1, 1], [1, 2], [3, 1], [3, 2]],
             desc: "Połóż 4 kamienie tworzące podwójne połączenie bambusowe."
         },
@@ -1056,19 +1060,19 @@
             type: "shape",
             name: "Kwadrat 2×2",
             jp: "Shikaku",
-            count: 2,
+            count: 1,
             stones: [[1, 1], [1, 2], [2, 1], [2, 2]],
             desc: "Połóż 4 kamienie w zwartym bloku 2×2."
         },
 
-        // 9 kart specjalnych (Jokerów)
+        // 11 kart specjalnych
         {
             id: "joker-swap",
             type: "joker",
             icon: "🎭",
             name: "Zamiana koloru",
             jp: "Joker • Zmiana",
-            count: 2,
+            count: 1,
             desc: "Wybierz 1 kamień przeciwnika na planszy i zamień go na swój kamień."
         },
         {
@@ -1077,26 +1081,8 @@
             icon: "💥",
             name: "Usunięcie kamienia",
             jp: "Joker • Zbicie",
-            count: 2,
+            count: 1,
             desc: "Zdejmij z planszy 1 dowolny kamień (przeciwnika lub własny)."
-        },
-        {
-            id: "joker-double",
-            type: "joker",
-            icon: "⚡",
-            name: "Podwójny ruch",
-            jp: "Joker • Tempo",
-            count: 1,
-            desc: "Natychmiast zagraj jeszcze jedną kartę ze swojej ręki w tej samej turze."
-        },
-        {
-            id: "joker-block",
-            type: "joker",
-            icon: "🛡️",
-            name: "Blokada kształtu",
-            jp: "Joker • Kontrola",
-            count: 1,
-            desc: "W następnej turze przeciwnik może położyć na planszy maksymalnie 1 kamień."
         },
         {
             id: "joker-shift",
@@ -1108,22 +1094,76 @@
             desc: "Przesuń 1 swój istniejący kamień o 1 wolne pole w linii prostej."
         },
         {
-            id: "joker-steal",
+            id: "joker-remove-own-three",
             type: "joker",
-            icon: "🃏",
-            name: "Kradzież karty",
-            jp: "Joker • Blef",
+            icon: "💥",
+            name: "Usuń 3 swoje kamienie",
+            jp: "Joker • Zbicie",
             count: 1,
-            desc: "Wylosuj 1 kartę z ręki przeciwnika i natychmiast ją zagraj albo odrzuć."
+            desc: "Zdejmij z planszy 3 własne kamienie."
         },
         {
-            id: "joker-mirror",
+            id: "joker-remove-opponent-three",
             type: "joker",
-            icon: "🪞",
-            name: "Lustro",
-            jp: "Joker • Odbicie",
+            icon: "💥",
+            name: "Usuń 3 kamienie przeciwnika",
+            jp: "Joker • Zbicie",
             count: 1,
-            desc: "Skopiuj kształt lub efekt ostatnio zagranej karty przeciwnika."
+            desc: "Zdejmij z planszy 3 kamienie przeciwnika."
+        },
+        {
+            id: "joker-play-own-one",
+            type: "joker",
+            icon: "⚫",
+            name: "Zagraj 1 kamień w swoim kolorze",
+            jp: "Joker • Własny kolor",
+            count: 1,
+            desc: "Połóż 1 kamień w swoim kolorze na dowolnym wolnym przecięciu."
+        },
+        {
+            id: "joker-play-own-two",
+            type: "joker",
+            icon: "⚫",
+            name: "Zagraj 2 kamienie w swoim kolorze",
+            jp: "Joker • Własny kolor",
+            count: 1,
+            desc: "Połóż 2 kamienie w swoim kolorze na wolnych przecięciach."
+        },
+        {
+            id: "joker-play-own-three",
+            type: "joker",
+            icon: "⚫",
+            name: "Zagraj 3 kamienie w swoim kolorze",
+            jp: "Joker • Własny kolor",
+            count: 1,
+            desc: "Połóż 3 kamienie w swoim kolorze na wolnych przecięciach."
+        },
+        {
+            id: "joker-play-opponent-one",
+            type: "joker",
+            icon: "⚪",
+            name: "Zagraj 1 kamień w kolorze przeciwnika",
+            jp: "Joker • Kolor przeciwnika",
+            count: 1,
+            desc: "Połóż 1 kamień w kolorze przeciwnika na dowolnym wolnym przecięciu."
+        },
+        {
+            id: "joker-play-opponent-two",
+            type: "joker",
+            icon: "⚪",
+            name: "Zagraj 2 kamienie w kolorze przeciwnika",
+            jp: "Joker • Kolor przeciwnika",
+            count: 1,
+            desc: "Połóż 2 kamienie w kolorze przeciwnika na wolnych przecięciach."
+        },
+        {
+            id: "joker-play-opponent-three",
+            type: "joker",
+            icon: "⚪",
+            name: "Zagraj 3 kamienie w kolorze przeciwnika",
+            jp: "Joker • Kolor przeciwnika",
+            count: 1,
+            desc: "Połóż 3 kamienie w kolorze przeciwnika na wolnych przecięciach."
         }
     ];
 
@@ -1146,7 +1186,7 @@
 
     let toastTimer = null;
 
-    /* Tworzenie pełnej 36-kartowej talii */
+    /* Tworzenie pełnej 22-kartowej talii */
     function createDeck() {
         const cards = [];
         let uid = 1;
