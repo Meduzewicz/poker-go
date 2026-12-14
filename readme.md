@@ -1,2 +1,2 @@
-\[GH Pages - https://meduzewicz.github.io/poker-go/](https://meduzewicz.github.io/poker-go/)
+[GH Pages - https://meduzewicz.github.io/poker-go/](https://meduzewicz.github.io/poker-go/)
 
