@@ -1,6 +1,12 @@
 (function () {
     "use strict";
 
+    function normalizeShapeCoords(coords) {
+        const minRow = Math.min(...coords.map(([row]) => row));
+        const minCol = Math.min(...coords.map(([, col]) => col));
+        return coords.map(([row, col]) => [row - minRow, col - minCol]);
+    }
+
     window.CARD_TEMPLATES = [
         {
             id: "hoshi",
@@ -320,6 +326,8 @@
             count: 1,
             desc: "Połóż 3 kamienie w kolorze przeciwnika na wolnych przecięciach."
         }
-    ];
+    ].map((card) => card.type === "shape"
+        ? { ...card, stones: normalizeShapeCoords(card.stones) }
+        : card);
 	window.DECK_SIZE = CARD_TEMPLATES.length;
 })();
