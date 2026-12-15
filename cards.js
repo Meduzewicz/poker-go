@@ -26,7 +26,7 @@
     }, {
         id: "joker-remove-own-three",
         type: "joker",
-        icon: "💥💥💥",
+        icon: "⦻⦻⦻",
         name: "Usuń 3 swoje kamienie",
         jp: "Joker • Zbicie",
         count: 1,
@@ -34,7 +34,7 @@
     }, {
         id: "joker-remove-opponent-three",
         type: "joker",
-        icon: "💥💥💥",
+        icon: "⦻⦻⦻",
         name: "Usuń 3 kamienie przeciwnika",
         jp: "Joker • Zbicie",
         count: 1,
