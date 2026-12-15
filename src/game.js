@@ -49,30 +49,34 @@
         return arr;
     }
 
-    /* Transformacja współrzędnych (obrót i odbicie lustrzane na siatce 0..4) */
     function transformCoords(coords, rotationSteps, mirrored) {
-        return coords.map(([r, c]) => {
-            let nr = r;
-            let nc = mirrored ? (4 - c) : c;
-            for (let s = 0; s < rotationSteps; s++) {
-                const prevR = nr;
-                nr = nc;
-                nc = 4 - prevR;
-            }
-            return [nr, nc];
-        });
+        let maxRow = Math.max(...coords.map(([row]) => row));
+        let maxCol = Math.max(...coords.map(([, col]) => col));
+        let transformed = coords.map(([row, col]) => [row, mirrored ? maxCol - col : col]);
+
+        for (let step = 0; step < rotationSteps; step++) {
+            transformed = transformed.map(([row, col]) => [col, maxRow - row]);
+            [maxRow, maxCol] = [maxCol, maxRow];
+        }
+
+        return transformed;
     }
 
 	/* Generowanie czystego wektorowego SVG dla karty kształtu (siatka gridSize x gridSize) */
 	function renderShapeSVG(stones, stoneColor, rotationSteps = 0, mirrored = false) {
-		const gridSize = 6; // Liczba linii w poziomie i pionie (np. 4, 5 lub 6)
+		const transformed = transformCoords(stones, rotationSteps, mirrored);
+		const maxRow = Math.max(...transformed.map(([row]) => row));
+		const maxCol = Math.max(...transformed.map(([, col]) => col));
+		const shapeHeight = maxRow + 1;
+		const shapeWidth = maxCol + 1;
+		const gridSize = Math.max(4, Math.max(shapeHeight, shapeWidth) + 2);
+		const rowOffset = Math.floor((gridSize - shapeHeight) / 2);
+		const colOffset = Math.floor((gridSize - shapeWidth) / 2);
 		const padding = 14;
 		const step = 22;
 		const svgSize = padding * 2 + step * (gridSize - 1);
 		const endPos = svgSize - padding;
-		const center = svgSize / 2;
 
-		const transformed = transformCoords(stones, rotationSteps, mirrored);
 		const lines = [];
 
 		for (let i = 0; i < gridSize; i++) {
@@ -83,8 +87,8 @@
 
 		const stoneRadius = Math.min(7.2, step * 0.4);
 		const circles = transformed.map(([r, c]) => {
-			const cx = padding + c * step;
-			const cy = padding + r * step;
+			const cx = padding + (c + colOffset) * step;
+			const cy = padding + (r + rowOffset) * step;
 			if (stoneColor === "white") {
 				return `<circle cx="${cx}" cy="${cy}" r="${stoneRadius}" fill="#f9f7f2" stroke="#3b332b" stroke-width="1.4" />`;
 			}
@@ -95,7 +99,6 @@
 			<svg viewBox="0 0 ${svgSize} ${svgSize}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 				<rect width="${svgSize}" height="${svgSize}" fill="#dca85e" />
 				${lines.join("")}
-				<!-- <circle cx="${center}" cy="${center}" r="2" fill="#4a3316" /> -->
 				${circles}
 			</svg>
 		`;
