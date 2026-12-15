@@ -1,9 +1,7 @@
 (function () {
     "use strict";
 
-    /* Definicja kart wchodzących w skład talii każdego gracza. */
     window.CARD_TEMPLATES = [
-        // 14 kart kształtów
         {
             id: "hoshi",
             type: "shape",
@@ -323,4 +321,5 @@
             desc: "Połóż 3 kamienie w kolorze przeciwnika na wolnych przecięciach."
         }
     ];
+	window.DECK_SIZE = CARD_TEMPLATES.length;
 })();
