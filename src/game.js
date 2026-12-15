@@ -255,7 +255,7 @@
         const cardsHtml = CARD_TEMPLATES.map((card) => {
             const visualHtml = card.type === "shape"
                 ? `<div class="card-diagram">${renderShapeSVG(card.stones, "black", 0, false)}</div>`
-                : `<div class="joker-emblem">${card.icon}<span>Karta specjalna</span></div>`;
+                : `<div class="joker-emblem">${card.icon}</div>`;
 
             return `
                 <article class="go-card ${card.type === "joker" ? "joker" : ""}">
@@ -323,7 +323,7 @@
 
             const visualHtml = card.type === "shape"
                 ? `<div class="card-diagram">${renderShapeSVG(card.stones, color, state.rotationSteps, state.mirrored)}</div>`
-                : `<div class="joker-emblem">${card.icon}<span>Karta specjalna</span></div>`;
+                : `<div class="joker-emblem">${card.icon}</div>`;
 
             cardEl.innerHTML = `
                 <div>
