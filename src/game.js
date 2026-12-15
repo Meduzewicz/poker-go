@@ -62,7 +62,6 @@
         return transformed;
     }
 
-	/* Generowanie czystego wektorowego SVG dla karty kształtu (siatka gridSize x gridSize) */
 	function renderShapeSVG(stones, stoneColor, rotationSteps = 0, mirrored = false) {
 		const transformed = transformCoords(stones, rotationSteps, mirrored);
 		const maxRow = Math.max(...transformed.map(([row]) => row));
